@@ -10,6 +10,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
@@ -30,12 +31,29 @@ public class JwtService {
             // Gizli anahtar yoksa uygulama hic acilmasin: varsayilan/sabit anahtarla calismak guvenlik acigidir.
             throw new IllegalStateException("JWT_SECRET ortam değişkeni tanımlı değil. Üretmek için: openssl rand -base64 32");
         }
-        byte[] bytes = Decoders.BASE64.decode(properties.secret());
-        if (bytes.length < 32) {
-            throw new IllegalStateException("JWT_SECRET en az 256 bit (32 bayt) olmalı");
-        }
-        this.key = Keys.hmacShaKeyFor(bytes);
+        this.key = Keys.hmacShaKeyFor(toKeyBytes(properties.secret().trim()));
         this.expiration = properties.expiration();
+    }
+
+    /**
+     * Anahtar iki bicimde verilebilir: base64 (openssl rand -base64 32 ciktisi) ya da duz metin.
+     * Base64 cozulemezse veya cok kisa cikarsa metnin kendisi kullanilir. Her iki durumda da en az 32 bayt gerekir.
+     */
+    static byte[] toKeyBytes(String secret) {
+        byte[] bytes;
+        try {
+            bytes = Decoders.BASE64.decode(secret);
+        } catch (RuntimeException notBase64) {
+            bytes = null;
+        }
+        if (bytes == null || bytes.length < 32) {
+            bytes = secret.getBytes(StandardCharsets.UTF_8);
+        }
+        if (bytes.length < 32) {
+            throw new IllegalStateException(
+                    "JWT_SECRET en az 32 karakter olmalı. Güvenli bir anahtar üretmek için: openssl rand -base64 32");
+        }
+        return bytes;
     }
 
     public String generateToken(User user) {
