@@ -9,8 +9,12 @@ LezzetKodu tarif uygulaması için REST API. Kullanıcılar kayıt olup giriş y
 Gereken tek şey Docker ve bu repo. **En kolayı tek komut** — script `.env`'i oluşturur, güvenli bir `JWT_SECRET` üretip ekler (zaten varsa dokunmaz) ve stack'i ayağa kaldırır:
 
 ```bash
+git clone https://github.com/Kaanyldzq/lezzetkodu-api.git
+cd lezzetkodu-api
 ./scripts/setup.sh
 ```
+
+> Daha önce başarısız bir kurulum denediysen (eksik/yanlış `JWT_SECRET`), önce `rm .env` yapıp script'i tekrar çalıştır.
 
 Elle yapmak istersen, script'in yaptığının aynısı üç komutla:
 
