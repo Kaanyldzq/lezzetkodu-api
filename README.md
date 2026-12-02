@@ -6,16 +6,33 @@ LezzetKodu tarif uygulaması için REST API. Kullanıcılar kayıt olup giriş y
 
 ## Hızlı başlangıç (Docker)
 
+Gereken tek şey Docker ve bu repo. **En kolayı tek komut** — script `.env`'i oluşturur, güvenli bir `JWT_SECRET` üretip ekler (zaten varsa dokunmaz) ve stack'i ayağa kaldırır:
+
 ```bash
-cp .env.example .env          # sonra .env içindeki şifreleri ve JWT_SECRET'ı doldur
-openssl rand -base64 32       # JWT_SECRET için
-docker compose up -d --build  # API + PostgreSQL ayağa kalkar
+./scripts/setup.sh
+```
+
+Elle yapmak istersen, script'in yaptığının aynısı üç komutla:
+
+```bash
+cp .env.example .env                                   # ayar dosyasını oluştur
+echo "JWT_SECRET=$(openssl rand -base64 32)" >> .env   # güvenli JWT anahtarını üretip .env'e ekle
+docker compose up -d --build                           # API + PostgreSQL ayağa kalkar (ilk seferde 3-5 dk)
 ```
 
 - API: http://localhost:8080
 - Swagger UI: http://localhost:8080/swagger-ui.html
 
+`.env` içindeki şifreleri değiştirmek istersen **ilk `docker compose up`'tan önce** değiştir.
+
 Durdurmak: `docker compose down` (veriler `pgdata` volume'unda kalır; silmek için `docker compose down -v`).
+
+### Sorun çıkarsa
+
+- **Loglara bak:** `docker compose logs api --tail 50`
+- **"JWT_SECRET ortam değişkeni tanımlı değil":** `.env` dosyasında `JWT_SECRET=` satırı yok ya da boş. `./scripts/setup.sh` (ya da yukarıdaki ikinci komutu) çalıştırıp `docker compose up -d` ile yeniden başlat.
+- **"password authentication failed":** `.env`'deki veritabanı şifresini ilk kurulumdan sonra değiştirmişsin; eski şifre volume'da kayıtlı kaldı. `docker compose down -v && docker compose up -d` ile sıfırla (yerel veriler silinir).
+- **"port is already allocated":** 8080 ya da 5432 portunu bilgisayarındaki başka bir program (örneğin yerel PostgreSQL) kullanıyor. O programı durdur.
 
 ## Docker olmadan çalıştırma
 
